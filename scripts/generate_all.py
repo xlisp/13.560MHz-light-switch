@@ -10,6 +10,7 @@ SCRIPTS = [
     "make_annotated.py",
     "make_schematic_sys.py",
     "make_plan_b.py",
+    "make_scope_tp.py",
 ]
 
 def main() -> None:
