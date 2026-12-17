@@ -1,5 +1,10 @@
+from pathlib import Path
 from PIL import Image
-import subprocess, os
+import subprocess, tempfile
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+DOCS.mkdir(parents=True, exist_ok=True)
 
 CONTENT_W = 2200
 CONTENT_H = 1520
@@ -72,9 +77,9 @@ body = '''  <defs>
   </g>
 
   <!-- Power rail to SW0 & TX IC -->
-  <path class="wire-pwr" d="M 115 215 L 555 215 L 555 268"/>
-  <circle fill="#ef4444" cx="290" cy="215" r="4"/>
-  <path class="wire-pwr" d="M 290 215 L 290 315 L 330 315"/>
+  <path class="wire-pwr" d="M 115 215 L 290 215 L 290 267 L 555 267"/>
+  <circle fill="#ef4444" cx="290" cy="267" r="4"/>
+  <path class="wire-pwr" d="M 290 267 L 290 315 L 330 315"/>
 
   <!-- SW0 Tactile Switch -->
   <g transform="translate(330, 315)">
@@ -116,8 +121,8 @@ body = '''  <defs>
     <line class="wire-gnd" x1="34" y1="20" x2="56" y2="20"/>
     <line class="wire-gnd" x1="56" y1="20" x2="56" y2="46"/>
     <line class="wire-gnd" x1="44" y1="46" x2="68" y2="46"/>
-    <text x="74" y="14" class="lbl-sm" fill="#d8b4fe">Y1: 13.560MHz 晶振</text>
-    <text x="74" y="34" class="lbl-sm" fill="#c084fc">×32 = 433.92MHz</text>
+    <text x="74" y="28" class="lbl-sm" fill="#d8b4fe">Y1: 13.560MHz 晶振</text>
+    <text x="74" y="48" class="lbl-sm" fill="#c084fc">×32 = 433.92MHz</text>
   </g>
 
   <!-- TX LED + R1 -->
@@ -190,9 +195,9 @@ body = '''  <defs>
   <!-- 012 Superhet RX IC — title ABOVE box -->
   <text x="442" y="628" class="ic-top" fill="#38bdf8">U_RF: 012 超外差接收 IC (SOP-8)</text>
   <rect class="ic-box" x="322" y="640" width="240" height="175" stroke="#38bdf8"/>
-  <text x="442" y="704" class="ic-mid">丝印 2423JCM281</text>
-  <text x="442" y="726" class="ic-mid">SYN480R 兼容架构</text>
-  <text x="442" y="748" class="ic-mid">LO 432.68M / IF 1.24M</text>
+  <text x="436" y="722" class="ic-mid">丝印 2423JCM281</text>
+  <text x="436" y="744" class="ic-mid">SYN480R 兼容架构</text>
+  <text x="436" y="766" class="ic-mid">LO 432.68M / IF 1.24M</text>
   <text x="332" y="675" class="pin">VDD</text>
   <text x="332" y="725" class="pin">ANT</text>
   <text x="332" y="790" class="pin">GND</text>
@@ -213,8 +218,8 @@ body = '''  <defs>
     <text x="20" y="86" class="ic-mid">接收专用晶振</text>
   </g>
   <!-- 012 power & gnd -->
-  <path class="wire-pwr" d="M 322 670 L 288 670 L 288 632"/>
-  <text x="288" y="622" class="ic-mid" fill="#f87171">VBAT_SYS</text>
+  <path class="wire-pwr" d="M 322 670 L 272 670 L 272 642"/>
+  <text x="248" y="635" class="ic-mid" fill="#f87171">VBAT</text>
   <path class="wire-gnd" d="M 322 785 L 288 785 L 288 830"/>
   <line class="wire-gnd" x1="274" y1="830" x2="302" y2="830"/>
   <line class="wire-gnd" x1="280" y1="837" x2="296" y2="837"/>
@@ -249,8 +254,8 @@ body = '''  <defs>
   <text x="572" y="1138" class="pin-r">6: TOG (悬空)</text>
 
   <!-- PT2041AT VDD & GND -->
-  <path class="wire-pwr" d="M 322 1023 L 285 1023 L 285 985"/>
-  <text x="285" y="975" class="ic-mid" fill="#f87171">VBAT_SYS</text>
+  <path class="wire-pwr" d="M 322 1023 L 272 1023 L 272 996"/>
+  <text x="252" y="988" class="ic-mid" fill="#f87171">VBAT</text>
   <path class="wire-gnd" d="M 322 1130 L 285 1130 L 285 1162"/>
   <line class="wire-gnd" x1="270" y1="1162" x2="300" y2="1162"/>
 
@@ -418,18 +423,18 @@ body = '''  <defs>
 
 # Write clean tight SVG for vector viewing
 svg_tight = f'<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="{CONTENT_W}" height="{CONTENT_H}" viewBox="0 0 {CONTENT_W} {CONTENT_H}">\n{body}\n</svg>\n'
-with open("/Users/xlisp/PyPro/13.560MHz-light-switch/docs/02_完整系统电路原理图.svg", "w", encoding="utf-8") as f:
-    f.write(svg_tight)
+svg_path = DOCS / "02_完整系统电路原理图.svg"
+svg_path.write_text(svg_tight, encoding="utf-8")
 
-# Write square-padded SVG for macOS qlmanage to avoid aspect crop
-tmp_svg = "/Users/xlisp/.gemini/antigravity-cli/brain/e8d309ec-554d-4c7e-b637-4440f2073590/scratch/tmp_sys.svg"
-svg_sq = f'<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="{CONTENT_W}" height="{CONTENT_W}" viewBox="0 0 {CONTENT_W} {CONTENT_W}">\n{body}\n</svg>\n'
-with open(tmp_svg, "w", encoding="utf-8") as f:
-    f.write(svg_sq)
+# Render PNG via macOS QuickLook (square-padded to preserve full aspect ratio)
+with tempfile.TemporaryDirectory() as tmpdir:
+    tmp_svg = Path(tmpdir) / "tmp_sys.svg"
+    svg_sq = f'<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="{CONTENT_W}" height="{CONTENT_W}" viewBox="0 0 {CONTENT_W} {CONTENT_W}">\n{body}\n</svg>\n'
+    tmp_svg.write_text(svg_sq, encoding="utf-8")
 
-subprocess.run(["qlmanage", "-t", "-s", str(CONTENT_W), "-o", "/Users/xlisp/.gemini/antigravity-cli/brain/e8d309ec-554d-4c7e-b637-4440f2073590/scratch", tmp_svg], check=True)
-im = Image.open(tmp_svg + ".png")
-cropped = im.crop((0, 0, CONTENT_W, CONTENT_H))
-out_png = "/Users/xlisp/PyPro/13.560MHz-light-switch/docs/02_完整系统电路原理图.png"
-cropped.save(out_png)
-print("Saved crisp PNG:", out_png, cropped.size)
+    subprocess.run(["qlmanage", "-t", "-s", str(CONTENT_W), "-o", tmpdir, str(tmp_svg)], check=True)
+    im = Image.open(str(tmp_svg) + ".png")
+    cropped = im.crop((0, 0, CONTENT_W, CONTENT_H))
+    out_png = DOCS / "02_完整系统电路原理图.png"
+    cropped.save(out_png)
+    print("Saved crisp PNG:", out_png, cropped.size)

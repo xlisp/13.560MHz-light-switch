@@ -1,4 +1,9 @@
+from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+DOCS.mkdir(parents=True, exist_ok=True)
 
 FONT_BOLD = "/System/Library/Fonts/STHeiti Medium.ttc"
 FONT_REG = "/System/Library/Fonts/Hiragino Sans GB.ttc"
@@ -6,8 +11,8 @@ FONT_REG = "/System/Library/Fonts/Hiragino Sans GB.ttc"
 def font(size, bold=False):
     return ImageFont.truetype(FONT_BOLD if bold else FONT_REG, size)
 
-tx = Image.open("/Users/xlisp/PyPro/13.560MHz-light-switch/13.560MHz-遥控开关-发射端.png").convert("RGB")
-rx = Image.open("/Users/xlisp/PyPro/13.560MHz-light-switch/马达-接受端.png").convert("RGB")
+tx = Image.open(ROOT / "13.560MHz-遥控开关-发射端.png").convert("RGB")
+rx = Image.open(ROOT / "马达-接受端.png").convert("RGB")
 
 target_h = 1040
 tx_scale = target_h / tx.height
@@ -131,6 +136,6 @@ callout(rxp(565, 920), (rx_x0 + rx_w + 30, TOP + 935), "R302b 锂电二合一保
 # Footer note
 draw.text((48, H - 52), "注：PT2041AT 管脚顺序（正放丝印）：下排左→右为 1(QC输出)、2(VSS地)、3(TCH接202电阻与弹簧)；上排右→左为 4(AHLB)、5(VDD电源)、6(TOG)。", font=font(18), fill=(203, 213, 225))
 
-out_path = "/Users/xlisp/PyPro/13.560MHz-light-switch/docs/01_主板元件标注图.png"
+out_path = DOCS / "01_主板元件标注图.png"
 canvas.save(out_path)
 print("Saved:", out_path, canvas.size)
